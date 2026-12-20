@@ -326,11 +326,11 @@
       <section class="settings" aria-label="Campaign settings">
         <div class="field">
           <label for="language" data-label="languageLabel">Language</label>
-          <div class="control-wrap"><select id="language"><option value="en">🇺🇸 &nbsp; English</option><option value="bg">🇧🇬 &nbsp; Български</option></select><svg class="select-icon" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m3 4 3-3 3 3M3 8l3 3 3-3" stroke="currentColor" stroke-width="1.5"/></svg></div>
+          <div class="control-wrap"><select id="language"><option value="en">🇺🇸 &nbsp; English</option><option value="bg">🇧🇬 &nbsp; Български</option><option value="de">🇩🇪 &nbsp; Deutsch</option></select><svg class="select-icon" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m3 4 3-3 3 3M3 8l3 3 3-3" stroke="currentColor" stroke-width="1.5"/></svg></div>
         </div>
         <div class="field">
           <label for="currency" data-label="currencyLabel">Currency</label>
-          <div class="control-wrap"><select id="currency"><option value="USD">$ &nbsp; US Dollar</option><option value="EUR">€ &nbsp; Euro</option><option value="GBP">£ &nbsp; British Pound</option><option value="BGN">лв &nbsp; Bulgarian Lev</option></select><svg class="select-icon" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m3 4 3-3 3 3M3 8l3 3 3-3" stroke="currentColor" stroke-width="1.5"/></svg></div>
+          <div class="control-wrap"><select id="currency"><option value="USD" data-currency-label="usd">$ &nbsp; US Dollar</option><option value="EUR" data-currency-label="eur">€ &nbsp; Euro</option><option value="GBP" data-currency-label="gbp">£ &nbsp; British Pound</option><option value="BGN" data-currency-label="bgn">лв &nbsp; Bulgarian Lev</option></select><svg class="select-icon" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m3 4 3-3 3 3M3 8l3 3 3-3" stroke="currentColor" stroke-width="1.5"/></svg></div>
         </div>
         <div class="field"><label for="startDate" data-label="startLabel">Campaign Start</label><input id="startDate" type="date" value="2026-05-08"></div>
         <div class="field"><label for="endDate" data-label="endLabel">Campaign End</label><input id="endDate" type="date" value="2026-11-04"></div>
@@ -395,12 +395,15 @@
     };
 
     const copy = {
-      en: { prospects: 'Prospects', leads: 'Leads', customers: 'Customers', leadRate: 'Lead Response Rate', prospectRate: 'Prospect Response Rate', month: 'Month', people: 'people', languageLabel: 'Language', currencyLabel: 'Currency', startLabel: 'Campaign Start', endLabel: 'Campaign End', revenueLabel: 'Total Revenue', orderLabel: 'Avg. Order Value', forecast: 'forecast' },
-      bg: { prospects: 'Потенциални клиенти', leads: 'Лийдове', customers: 'Клиенти', leadRate: 'Процент отговор на лийдове', prospectRate: 'Процент отговор на потенциални клиенти', month: 'Месец', people: 'души', languageLabel: 'Език', currencyLabel: 'Валута', startLabel: 'Начало на кампанията', endLabel: 'Край на кампанията', revenueLabel: 'Общ приход', orderLabel: 'Средна стойност на поръчка', forecast: 'прогноза' }
+      en: { prospects: 'Prospects', leads: 'Leads', customers: 'Customers', leadRate: 'Lead Response Rate', prospectRate: 'Prospect Response Rate', month: 'Month', people: 'people', languageLabel: 'Language', currencyLabel: 'Currency', startLabel: 'Campaign Start', endLabel: 'Campaign End', revenueLabel: 'Total Revenue', orderLabel: 'Avg. Order Value', forecast: 'forecast', settings: 'Campaign settings', campaignForecast: 'Campaign forecast', responseRates: 'Response rates', usd: 'US Dollar', eur: 'Euro', gbp: 'British Pound', bgn: 'Bulgarian Lev' },
+      bg: { prospects: 'Потенциални клиенти', leads: 'Лийдове', customers: 'Клиенти', leadRate: 'Процент отговор на лийдове', prospectRate: 'Процент отговор на потенциални клиенти', month: 'Месец', people: 'души', languageLabel: 'Език', currencyLabel: 'Валута', startLabel: 'Начало на кампанията', endLabel: 'Край на кампанията', revenueLabel: 'Общ приход', orderLabel: 'Средна стойност на поръчка', forecast: 'прогноза', settings: 'Настройки на кампанията', campaignForecast: 'Прогноза на кампанията', responseRates: 'Проценти на отговор', usd: 'Щатски долар', eur: 'Евро', gbp: 'Британска лира', bgn: 'Български лев' },
+      de: { prospects: 'Interessenten', leads: 'Leads', customers: 'Kunden', leadRate: 'Lead-Reaktionsrate', prospectRate: 'Reaktionsrate der Interessenten', month: 'Monat', people: 'Personen', languageLabel: 'Sprache', currencyLabel: 'Währung', startLabel: 'Kampagnenbeginn', endLabel: 'Kampagnenende', revenueLabel: 'Gesamtumsatz', orderLabel: 'Durchschnittlicher Bestellwert', forecast: 'Prognose', settings: 'Kampagneneinstellungen', campaignForecast: 'Kampagnenprognose', responseRates: 'Reaktionsraten', usd: 'US-Dollar', eur: 'Euro', gbp: 'Britisches Pfund', bgn: 'Bulgarischer Lew' }
     };
     const currencySymbols = { USD: '$', EUR: '€', GBP: '£', BGN: 'лв' };
-    const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-    const percentFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    const locale = () => ({ en: 'en-US', bg: 'bg-BG', de: 'de-DE' })[elements.language.value];
+    const formatNumber = (value) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(value);
+    const formatPercent = (value) => new Intl.NumberFormat(locale(), { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(value);
+    const formatRate = (value) => new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 
     function monthCount() {
       const start = new Date(`${elements.startDate.value}T00:00:00`);
@@ -431,8 +434,8 @@
         const row = document.createElement('div');
         row.className = 'bar-row';
         row.tabIndex = 0;
-        row.setAttribute('aria-label', `${selectedCopy.month} ${month}: ${selectedCopy.prospects} ${monthProspects}, ${selectedCopy.leads} ${monthLeads}, ${selectedCopy.customers} ${monthCustomers}`);
-        row.innerHTML = `<span class="bar prospects" style="width:${Math.min(100, monthProspects / maxValue * 100)}%"></span><span class="bar leads" style="width:${Math.min(100, monthLeads / maxValue * 100)}%"></span><span class="bar customers" style="width:${Math.min(100, monthCustomers / maxValue * 100)}%"></span><span class="tooltip">${selectedCopy.month} #${month}<br>${selectedCopy.prospects}: ${numberFormat.format(monthProspects)}<br>${selectedCopy.leads}: ${numberFormat.format(monthLeads)}<br>${selectedCopy.customers}: ${numberFormat.format(monthCustomers)}</span>`;
+        row.setAttribute('aria-label', `${selectedCopy.month} ${month}: ${selectedCopy.prospects} ${formatNumber(monthProspects)}, ${selectedCopy.leads} ${formatNumber(monthLeads)}, ${selectedCopy.customers} ${formatNumber(monthCustomers)}`);
+        row.innerHTML = `<span class="bar prospects" style="width:${Math.min(100, monthProspects / maxValue * 100)}%"></span><span class="bar leads" style="width:${Math.min(100, monthLeads / maxValue * 100)}%"></span><span class="bar customers" style="width:${Math.min(100, monthCustomers / maxValue * 100)}%"></span><span class="tooltip">${selectedCopy.month} #${month}<br>${selectedCopy.prospects}: ${formatNumber(monthProspects)}<br>${selectedCopy.leads}: ${formatNumber(monthLeads)}<br>${selectedCopy.customers}: ${formatNumber(monthCustomers)}</span>`;
         elements.plot.append(row);
         const tick = document.createElement('span');
         tick.textContent = month;
@@ -464,17 +467,17 @@
       const leadPercent = prospects > 0 ? leads / prospects * 100 : 0;
       const customerPercent = prospects > 0 ? customers / prospects * 100 : 0;
 
-      document.querySelector('#prospectsValue').textContent = numberFormat.format(Math.round(prospects));
-      document.querySelector('#leadsValue').textContent = numberFormat.format(Math.round(leads));
-      document.querySelector('#customersValue').textContent = numberFormat.format(Math.round(customers));
+      document.querySelector('#prospectsValue').textContent = formatNumber(Math.round(prospects));
+      document.querySelector('#leadsValue').textContent = formatNumber(Math.round(leads));
+      document.querySelector('#customersValue').textContent = formatNumber(Math.round(customers));
       document.querySelector('#prospectsPercent').textContent = '100%';
-      document.querySelector('#leadsPercent').textContent = `${percentFormat.format(leadPercent)}%`;
-      document.querySelector('#customersPercent').textContent = `${percentFormat.format(customerPercent)}%`;
+      document.querySelector('#leadsPercent').textContent = `${formatPercent(leadPercent)}%`;
+      document.querySelector('#customersPercent').textContent = `${formatPercent(customerPercent)}%`;
       document.querySelector('#prospectsProgress').style.width = '100%';
       document.querySelector('#leadsProgress').style.width = `${Math.min(100, leadPercent)}%`;
       document.querySelector('#customersProgress').style.width = `${Math.min(100, customerPercent)}%`;
-      document.querySelector('#leadRateValue').textContent = `${Number(elements.leadRate.value).toFixed(2)}%`;
-      document.querySelector('#prospectRateValue').textContent = `${Number(elements.prospectRate.value).toFixed(2)}%`;
+      document.querySelector('#leadRateValue').textContent = `${formatRate(Number(elements.leadRate.value))}%`;
+      document.querySelector('#prospectRateValue').textContent = `${formatRate(Number(elements.prospectRate.value))}%`;
       updateRange(elements.leadRate, Number(elements.leadRate.value));
       updateRange(elements.prospectRate, Number(elements.prospectRate.value));
       renderChart(prospects, leads, customers, monthCount());
@@ -486,6 +489,12 @@
       document.querySelectorAll('[data-label]').forEach((item) => {
         item.textContent = selectedCopy[item.dataset.label];
       });
+      document.querySelectorAll('[data-currency-label]').forEach((item) => {
+        item.textContent = `${currencySymbols[item.value]} \u00a0 ${selectedCopy[item.dataset.currencyLabel]}`;
+      });
+      document.querySelector('.settings')?.setAttribute('aria-label', selectedCopy.settings);
+      document.querySelector('.chart-panel')?.setAttribute('aria-label', selectedCopy.campaignForecast);
+      document.querySelector('.rates-panel')?.setAttribute('aria-label', selectedCopy.responseRates);
       document.querySelector('#chart').setAttribute('aria-label', `${selectedCopy.month}: ${selectedCopy.prospects}, ${selectedCopy.leads}, ${selectedCopy.customers} ${selectedCopy.forecast}`);
       update();
     }
