@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeadPredictor</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --page: #182332;
+      --panel: #1b2736;
+      --panel-edge: #293646;
+      --field: #293646;
+      --field-edge: #3b4a5b;
+      --text: #e8edf3;
+      --muted: #aab5c2;
+      --bar-prospects: #667282;
+      --bar-leads: #8994a2;
+      --bar-customers: #c1c9d2;
+      --track: #4a5868;
+      --white: #f7f9fb;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 18px;
+      background: #101923;
+      color: var(--text);
+      font-family: 'DM Sans', 'Segoe UI', sans-serif;
+      font-size: 14px;
+    }
+
+    .app {
+      width: min(1440px, 100%);
+      min-height: calc(100vh - 36px);
+      margin: 0 auto;
+      padding: 20px 19px 16px 12px;
+      display: grid;
+      grid-template-columns: 292px minmax(0, 1fr);
+      gap: 24px;
+      background: var(--page);
+    }
+
+    .sidebar { min-width: 0; }
+    .brand {
+      height: 54px;
+      margin: 6px 0 15px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: 0;
+      color: #dce3eb;
+    }
+    .brand strong { font-weight: 700; }
+    .brand-icon {
+      width: 35px;
+      height: 35px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      background: #d5dce5;
+      color: #637386;
+      box-shadow: inset 0 0 0 1px #edf1f5;
+    }
+    .brand-icon svg { width: 23px; height: 23px; }
+
+    .settings, .chart-panel, .rates-panel {
+      border: 1px solid var(--panel-edge);
+      border-radius: 17px;
+      background: linear-gradient(145deg, #1d2938, #1a2635);
+      box-shadow: 0 8px 20px rgb(7 13 20 / 10%);
+    }
+    .settings { padding: 24px 23px 20px; }
+    .field { margin-bottom: 24px; }
+    .field:last-child { margin-bottom: 10px; }
+    label, .range-label {
+      display: block;
+      margin-bottom: 8px;
+      color: #d0d7e0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .control-wrap { position: relative; }
+    input, select {
+      width: 100%;
+      height: 46px;
+      border: 1px solid var(--field-edge);
+      border-radius: 9px;
+      outline: none;
+      background: var(--field);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    input:focus, select:focus {
+      border-color: #9daaba;
+      box-shadow: 0 0 0 3px rgb(190 201 213 / 12%);
+    }
+    select { padding: 0 35px 0 14px; appearance: none; cursor: pointer; }
+    select option { background: #293646; }
+    .select-icon {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      width: 12px;
+      color: #b6c0cb;
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+    input[type="date"] { padding: 0 12px; color: #d9e0e8; }
+    input[type="number"] { padding: 0 12px 0 31px; }
+    .prefix {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      color: #adb8c5;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .main { min-width: 0; padding-top: 10px; }
+    .chart-panel {
+      min-height: 461px;
+      padding: 23px 22px 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 267px;
+      align-items: center;
+      gap: 26px;
+    }
+    .chart-wrap { min-width: 0; height: 385px; position: relative; }
+    .chart {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 31px minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) 30px;
+    }
+    .y-axis {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: flex-end;
+      padding: 4px 7px 3px 0;
+      color: #d1d8e1;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .y-axis::after {
+      content: attr(data-title);
+      position: absolute;
+      left: -18px;
+      top: 50%;
+      color: #e0e5eb;
+      font-size: 11px;
+      font-weight: 600;
+      transform: translate(-50%, -50%) rotate(-90deg);
+    }
+    .plot {
+      position: relative;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      border-left: 1px solid #556170;
+      border-bottom: 1px solid #556170;
+      background-image: linear-gradient(to right, rgb(140 153 169 / 14%) 1px, transparent 1px), linear-gradient(to bottom, rgb(140 153 169 / 14%) 1px, transparent 1px);
+      background-size: 16.6667% 100%, 100% 16.6667%;
+    }
+    .bar-row {
+      height: 49px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      cursor: crosshair;
+      outline: none;
+    }
+    .bar-row:focus-visible { outline: 2px solid #d5dce5; outline-offset: 2px; }
+    .bar { position: absolute; left: 0; height: 100%; transition: width .3s ease; }
+    .bar.prospects { background: var(--bar-prospects); }
+    .bar.leads { background: var(--bar-leads); }
+    .bar.customers { background: var(--bar-customers); }
+    .x-axis {
+      grid-column: 2;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding-top: 9px;
+      color: #d1d8e1;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+    .x-axis span::after { content: ''; }
+    .tooltip {
+      position: absolute;
+      z-index: 3;
+      display: none;
+      min-width: 94px;
+      padding: 8px 9px;
+      border: 1px solid #bec7d0;
+      background: #64707e;
+      color: white;
+      font-size: 12px;
+      line-height: 1.25;
+      box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+      pointer-events: none;
+    }
+    .bar-row:hover .tooltip, .bar-row:focus .tooltip { display: block; }
+
+    .stats { display: grid; gap: 16px; }
+    .stat-card {
+      min-height: 127px;
+      padding: 15px 15px 14px;
+      border-radius: 9px;
+      background: #828d9b;
+      color: #14202d;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 13%);
+    }
+    .stat-card:nth-child(2) { background: #7d8997; }
+    .stat-card:nth-child(3) { background: #a5afbb; }
+    .stat-head { display: flex; align-items: center; gap: 8px; }
+    .stat-icon {
+      width: 27px;
+      height: 27px;
+      flex: 0 0 27px;
+      display: grid;
+      place-items: center;
+      border-radius: 5px;
+      background: rgb(37 50 65 / 22%);
+      color: #e8edf3;
+    }
+    .stat-icon svg { width: 18px; height: 18px; }
+    .stat-title { font-size: 18px; font-weight: 600; }
+    .stat-percent { margin-left: auto; color: #f4f6f8; font-size: 15px; font-weight: 700; }
+    .stat-value { margin: 7px 0 6px; color: #f8fafc; font-size: 36px; font-weight: 700; line-height: 1; }
+    .progress { height: 12px; overflow: hidden; border-radius: 99px; background: #485564; }
+    .progress span { height: 100%; display: block; border-radius: inherit; background: #fff; transition: width .3s ease; }
+
+    .rates-panel { margin-top: 23px; padding: 25px 23px 20px; }
+    .range-field + .range-field { margin-top: 28px; }
+    .range-label { margin-bottom: 11px; }
+    input[type="range"] {
+      display: block;
+      width: 100%;
+      height: 16px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      outline: none;
+      appearance: none;
+      background: linear-gradient(to right, #c0c8d1 0 var(--range-progress), var(--track) var(--range-progress) 100%);
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      width: 27px;
+      height: 27px;
+      border: 4px solid #d8dee5;
+      border-radius: 50%;
+      appearance: none;
+      background: #fff;
+      box-shadow: 0 1px 5px rgb(0 0 0 / 30%);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 19px;
+      height: 19px;
+      border: 4px solid #d8dee5;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 5px rgb(0 0 0 / 30%);
+    }
+    .range-value { margin-top: 4px; color: #c4cbd4; text-align: right; font-size: 13px; font-weight: 600; }
+
+    @media (max-width: 1050px) {
+      .app { grid-template-columns: 260px minmax(0, 1fr); gap: 16px; }
+      .brand { font-size: 26px; }
+      .chart-panel { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+      .chart-wrap { height: 340px; }
+      .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      .stat-card { min-height: 115px; padding: 12px; }
+      .stat-title { font-size: 15px; }
+      .stat-value { font-size: 30px; }
+    }
+    @media (max-width: 720px) {
+      body { padding: 0; }
+      .app { min-height: 100vh; padding: 15px; grid-template-columns: 1fr; gap: 16px; }
+      .brand { height: 43px; margin: 0 0 12px; font-size: 27px; }
+      .settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; padding: 17px; }
+      .field, .field:last-child { margin: 0; }
+      .main { padding-top: 0; }
+      .chart-panel { padding: 16px 12px; gap: 16px; }
+      .chart-wrap { height: 300px; }
+      .chart { grid-template-columns: 26px minmax(0, 1fr); }
+      .x-axis { font-size: 8px; }
+      .y-axis { font-size: 10px; }
+      .bar-row { height: 40px; }
+      .stats { grid-template-columns: 1fr; gap: 9px; }
+      .stat-card { min-height: 96px; padding: 11px 13px; }
+      .stat-value { display: inline-block; margin: 8px 0 0; font-size: 29px; }
+      .progress { margin-top: 8px; }
+      .rates-panel { margin-top: 14px; padding: 20px 17px; }
+    }
+    @media (max-width: 390px) {
+      .settings { grid-template-columns: 1fr; }
+      .chart-wrap { height: 270px; }
+      .stat-title { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand" aria-label="LeadPredictor">
+        <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4.5A1.5 1.5 0 0 1 4.5 3h15A1.5 1.5 0 0 1 21 4.5v3.1a2 2 0 0 1-.59 1.41l-6.5 6.5a2 2 0 0 0-.59 1.42v3.35a.75.75 0 0 1-1.1.67l-3.5-1.9a1.5 1.5 0 0 1-.72-1.29v-.83a2 2 0 0 0-.59-1.42l-3.82-3.82A2 2 0 0 1 3 10.28V4.5Z"/></svg></span>
+        <span><strong>Lead</strong>Predictor</span>
+      </div>
+      <section class="settings" aria-label="Campaign settings">
+        <div class="field">
+          <label for="language" data-label="languageLabel">Language</label>
+          <div class="control-wrap"><select id="language"><option value="en">🇺🇸 &nbsp; English</option><option value="bg">🇧🇬 &nbsp; Български</option></select><svg class="select-icon" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m3 4 3-3 3 3M3 8l3 3 3-3" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        </div>
+        <div class="field">
+          <label for="currency" data-label="currencyLabel">Currency</label>
+          <div class="control-wrap"><select id="currency"><option value="USD">$ &nbsp; US Dollar</option><option value="EUR">€ &nbsp; Euro</option><option value="GBP">£ &nbsp; British Pound</option><option value="BGN">лв &nbsp; Bulgarian Lev</option></select><svg class="select-icon" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m3 4 3-3 3 3M3 8l3 3 3-3" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        </div>
+        <div class="field"><label for="startDate" data-label="startLabel">Campaign Start</label><input id="startDate" type="date" value="2026-05-08"></div>
+        <div class="field"><label for="endDate" data-label="endLabel">Campaign End</label><input id="endDate" type="date" value="2026-11-04"></div>
+        <div class="field"><label for="revenue" data-label="revenueLabel">Total Revenue</label><div class="control-wrap"><span class="prefix currency-symbol">$</span><input id="revenue" type="number" min="0" step="100" value="10000"></div></div>
+        <div class="field"><label for="orderValue" data-label="orderLabel">Avg. Order Value</label><div class="control-wrap"><span class="prefix currency-symbol">$</span><input id="orderValue" type="number" min="1" step="100" value="1000"></div></div>
+      </section>
+    </aside>
+
+    <main class="main">
+      <section class="chart-panel" aria-label="Campaign forecast">
+        <div class="chart-wrap">
+          <div class="chart" id="chart" role="img" aria-label="Monthly prospects, leads, and customers forecast">
+            <div class="y-axis" id="yAxis"></div>
+            <div class="plot" id="plot"></div>
+            <div class="x-axis" id="xAxis"></div>
+          </div>
+        </div>
+        <div class="stats">
+          <article class="stat-card">
+            <div class="stat-head"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h5l2 2H19a2 2 0 0 1 2 2v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-12ZM6 11v6h12v-6H6Z"/></svg></span><span class="stat-title" data-label="prospects">Prospects</span><span class="stat-percent" id="prospectsPercent">100%</span></div>
+            <div class="stat-value" id="prospectsValue">125</div><div class="progress"><span id="prospectsProgress" style="width:100%"></span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-head"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.1 0-7.5 2.1-7.5 4.7V21h15v-2.3c0-2.6-3.4-4.7-7.5-4.7Z"/></svg></span><span class="stat-title" data-label="leads">Leads</span><span class="stat-percent" id="leadsPercent">20%</span></div>
+            <div class="stat-value" id="leadsValue">25</div><div class="progress"><span id="leadsProgress" style="width:20%"></span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-head"><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h14v2h2v5a4 4 0 0 1-4 4h-.3a5 5 0 0 1-3.7 2.9V19h4v2H7v-2h4v-2.1A5 5 0 0 1 7.3 14H7a4 4 0 0 1-4-4V5h2V3Zm0 4v3a2 2 0 0 0 1.5 1.94A5 5 0 0 1 5 8v-1Zm14 0v1a5 5 0 0 1-1.5 3.94A2 2 0 0 0 19 10V7h-0Z"/></svg></span><span class="stat-title" data-label="customers">Customers</span><span class="stat-percent" id="customersPercent">8%</span></div>
+            <div class="stat-value" id="customersValue">10</div><div class="progress"><span id="customersProgress" style="width:8%"></span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="rates-panel" aria-label="Response rates">
+        <div class="range-field">
+          <label class="range-label" for="leadRate" data-label="leadRate">Lead Response Rate</label>
+          <input id="leadRate" type="range" min="0" max="100" value="40">
+          <div class="range-value" id="leadRateValue">40.00%</div>
+        </div>
+        <div class="range-field">
+          <label class="range-label" for="prospectRate" data-label="prospectRate">Prospect Response Rate</label>
+          <input id="prospectRate" type="range" min="0" max="100" value="20">
+          <div class="range-value" id="prospectRateValue">20.00%</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const elements = {
+      language: document.querySelector('#language'),
+      currency: document.querySelector('#currency'),
+      startDate: document.querySelector('#startDate'),
+      endDate: document.querySelector('#endDate'),
+      revenue: document.querySelector('#revenue'),
+      orderValue: document.querySelector('#orderValue'),
+      leadRate: document.querySelector('#leadRate'),
+      prospectRate: document.querySelector('#prospectRate'),
+      plot: document.querySelector('#plot'),
+      yAxis: document.querySelector('#yAxis'),
+      xAxis: document.querySelector('#xAxis')
+    };
+
+    const copy = {
+      en: { prospects: 'Prospects', leads: 'Leads', customers: 'Customers', leadRate: 'Lead Response Rate', prospectRate: 'Prospect Response Rate', month: 'Month', people: 'people', languageLabel: 'Language', currencyLabel: 'Currency', startLabel: 'Campaign Start', endLabel: 'Campaign End', revenueLabel: 'Total Revenue', orderLabel: 'Avg. Order Value', forecast: 'forecast' },
+      bg: { prospects: 'Потенциални клиенти', leads: 'Лийдове', customers: 'Клиенти', leadRate: 'Процент отговор на лийдове', prospectRate: 'Процент отговор на потенциални клиенти', month: 'Месец', people: 'души', languageLabel: 'Език', currencyLabel: 'Валута', startLabel: 'Начало на кампанията', endLabel: 'Край на кампанията', revenueLabel: 'Общ приход', orderLabel: 'Средна стойност на поръчка', forecast: 'прогноза' }
+    };
+    const currencySymbols = { USD: '$', EUR: '€', GBP: '£', BGN: 'лв' };
+    const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+    const percentFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+    function monthCount() {
+      const start = new Date(`${elements.startDate.value}T00:00:00`);
+      const end = new Date(`${elements.endDate.value}T00:00:00`);
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return 6;
+      return Math.max(1, Math.min(12, (end.getFullYear() - start.getFullYear()) * 12 + end.getMonth() - start.getMonth()));
+    }
+
+    function updateRange(input, value) {
+      const min = Number(input.min);
+      const max = Number(input.max);
+      input.style.setProperty('--range-progress', `${((value - min) / (max - min)) * 100}%`);
+    }
+
+    function renderChart(prospects, leads, customers, months) {
+      const selectedCopy = copy[elements.language.value];
+      const maxValue = Math.max(20, Math.ceil(prospects / 20) * 20);
+      elements.plot.replaceChildren();
+      elements.yAxis.replaceChildren();
+      elements.xAxis.replaceChildren();
+      elements.yAxis.dataset.title = selectedCopy.month;
+
+      for (let month = 1; month <= months; month += 1) {
+        const ratio = month / months;
+        const monthProspects = Math.round(prospects * ratio);
+        const monthLeads = Math.round(leads * ratio);
+        const monthCustomers = Math.round(customers * ratio);
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        row.tabIndex = 0;
+        row.setAttribute('aria-label', `${selectedCopy.month} ${month}: ${selectedCopy.prospects} ${monthProspects}, ${selectedCopy.leads} ${monthLeads}, ${selectedCopy.customers} ${monthCustomers}`);
+        row.innerHTML = `<span class="bar prospects" style="width:${Math.min(100, monthProspects / maxValue * 100)}%"></span><span class="bar leads" style="width:${Math.min(100, monthLeads / maxValue * 100)}%"></span><span class="bar customers" style="width:${Math.min(100, monthCustomers / maxValue * 100)}%"></span><span class="tooltip">${selectedCopy.month} #${month}<br>${selectedCopy.prospects}: ${numberFormat.format(monthProspects)}<br>${selectedCopy.leads}: ${numberFormat.format(monthLeads)}<br>${selectedCopy.customers}: ${numberFormat.format(monthCustomers)}</span>`;
+        elements.plot.append(row);
+        const tick = document.createElement('span');
+        tick.textContent = month;
+        elements.yAxis.append(tick);
+      }
+
+      const step = maxValue <= 40 ? 10 : maxValue <= 100 ? 20 : 20;
+      for (let value = 0; value <= maxValue; value += step) {
+        const tick = document.createElement('span');
+        tick.textContent = `${value} ${selectedCopy.people}`;
+        elements.xAxis.append(tick);
+      }
+      const lastTick = elements.xAxis.lastElementChild;
+      if (lastTick && Number(lastTick.textContent) < maxValue) {
+        const tick = document.createElement('span');
+        tick.textContent = `${maxValue} ${selectedCopy.people}`;
+        elements.xAxis.append(tick);
+      }
+    }
+
+    function update() {
+      const revenue = Math.max(0, Number(elements.revenue.value) || 0);
+      const orderValue = Math.max(1, Number(elements.orderValue.value) || 1);
+      const leadRate = Number(elements.leadRate.value) / 100;
+      const prospectRate = Number(elements.prospectRate.value) / 100;
+      const customers = revenue / orderValue;
+      const leads = leadRate > 0 ? customers / leadRate : 0;
+      const prospects = prospectRate > 0 ? leads / prospectRate : 0;
+      const leadPercent = prospects > 0 ? leads / prospects * 100 : 0;
+      const customerPercent = prospects > 0 ? customers / prospects * 100 : 0;
+
+      document.querySelector('#prospectsValue').textContent = numberFormat.format(Math.round(prospects));
+      document.querySelector('#leadsValue').textContent = numberFormat.format(Math.round(leads));
+      document.querySelector('#customersValue').textContent = numberFormat.format(Math.round(customers));
+      document.querySelector('#prospectsPercent').textContent = '100%';
+      document.querySelector('#leadsPercent').textContent = `${percentFormat.format(leadPercent)}%`;
+      document.querySelector('#customersPercent').textContent = `${percentFormat.format(customerPercent)}%`;
+      document.querySelector('#prospectsProgress').style.width = '100%';
+      document.querySelector('#leadsProgress').style.width = `${Math.min(100, leadPercent)}%`;
+      document.querySelector('#customersProgress').style.width = `${Math.min(100, customerPercent)}%`;
+      document.querySelector('#leadRateValue').textContent = `${Number(elements.leadRate.value).toFixed(2)}%`;
+      document.querySelector('#prospectRateValue').textContent = `${Number(elements.prospectRate.value).toFixed(2)}%`;
+      updateRange(elements.leadRate, Number(elements.leadRate.value));
+      updateRange(elements.prospectRate, Number(elements.prospectRate.value));
+      renderChart(prospects, leads, customers, monthCount());
+    }
+
+    function updateLanguage() {
+      const selectedCopy = copy[elements.language.value];
+      document.documentElement.lang = elements.language.value;
+      document.querySelectorAll('[data-label]').forEach((item) => {
+        item.textContent = selectedCopy[item.dataset.label];
+      });
+      document.querySelector('#chart').setAttribute('aria-label', `${selectedCopy.month}: ${selectedCopy.prospects}, ${selectedCopy.leads}, ${selectedCopy.customers} ${selectedCopy.forecast}`);
+      update();
+    }
+
+    [...document.querySelectorAll('input')].forEach((input) => input.addEventListener('input', update));
+    elements.currency.addEventListener('change', () => {
+      document.querySelectorAll('.currency-symbol').forEach((symbol) => { symbol.textContent = currencySymbols[elements.currency.value]; });
+    });
+    elements.language.addEventListener('change', updateLanguage);
+    updateLanguage();
+  </script>
+</body>
+</html>
