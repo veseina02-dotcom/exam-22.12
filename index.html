@@ -143,7 +143,7 @@
       height: 100%;
       display: grid;
       grid-template-columns: 31px minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr) 30px;
+      grid-template-rows: minmax(0, 1fr) 42px;
     }
     .y-axis {
       position: relative;
@@ -192,15 +192,22 @@
     .bar.customers { background: var(--bar-customers); }
     .x-axis {
       grid-column: 2;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
+      display: grid;
+      align-content: start;
       padding-top: 9px;
       color: #d1d8e1;
       font-size: 10px;
-      white-space: nowrap;
+      text-align: center;
     }
-    .x-axis span::after { content: ''; }
+    .x-axis::after {
+      content: attr(data-unit);
+      grid-column: 1 / -1;
+      margin-top: 3px;
+      color: #e0e5eb;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+    }
     .tooltip {
       position: absolute;
       z-index: 3;
@@ -395,10 +402,10 @@
     };
 
     const copy = {
-      en: { prospects: 'Prospects', leads: 'Leads', customers: 'Customers', leadRate: 'Lead Response Rate', prospectRate: 'Prospect Response Rate', month: 'Month', people: 'people', languageLabel: 'Language', currencyLabel: 'Currency', startLabel: 'Campaign Start', endLabel: 'Campaign End', revenueLabel: 'Total Revenue', orderLabel: 'Avg. Order Value', forecast: 'forecast', settings: 'Campaign settings', campaignForecast: 'Campaign forecast', responseRates: 'Response rates', usd: 'US Dollar', eur: 'Euro', gbp: 'British Pound', bgn: 'Bulgarian Lev' },
-      bg: { prospects: 'Потенциални клиенти', leads: 'Лийдове', customers: 'Клиенти', leadRate: 'Процент отговор на лийдове', prospectRate: 'Процент отговор на потенциални клиенти', month: 'Месец', people: 'души', languageLabel: 'Език', currencyLabel: 'Валута', startLabel: 'Начало на кампанията', endLabel: 'Край на кампанията', revenueLabel: 'Общ приход', orderLabel: 'Средна стойност на поръчка', forecast: 'прогноза', settings: 'Настройки на кампанията', campaignForecast: 'Прогноза на кампанията', responseRates: 'Проценти на отговор', usd: 'Щатски долар', eur: 'Евро', gbp: 'Британска лира', bgn: 'Български лев' },
+      en: { prospects: 'Prospects', leads: 'Leads', customers: 'Customers', leadRate: 'Lead Response Rate', prospectRate: 'Prospect Response Rate', month: 'Month', people: 'People', languageLabel: 'Language', currencyLabel: 'Currency', startLabel: 'Campaign Start', endLabel: 'Campaign End', revenueLabel: 'Total Revenue', orderLabel: 'Avg. Order Value', forecast: 'forecast', settings: 'Campaign settings', campaignForecast: 'Campaign forecast', responseRates: 'Response rates', usd: 'US Dollar', eur: 'Euro', gbp: 'British Pound', bgn: 'Bulgarian Lev' },
+      bg: { prospects: 'Потенциални клиенти', leads: 'Лийдове', customers: 'Клиенти', leadRate: 'Процент отговор на лийдове', prospectRate: 'Процент отговор на потенциални клиенти', month: 'Месец', people: 'Души', languageLabel: 'Език', currencyLabel: 'Валута', startLabel: 'Начало на кампанията', endLabel: 'Край на кампанията', revenueLabel: 'Общ приход', orderLabel: 'Средна стойност на поръчка', forecast: 'прогноза', settings: 'Настройки на кампанията', campaignForecast: 'Прогноза на кампанията', responseRates: 'Проценти на отговор', usd: 'Щатски долар', eur: 'Евро', gbp: 'Британска лира', bgn: 'Български лев' },
       de: { prospects: 'Interessenten', leads: 'Leads', customers: 'Kunden', leadRate: 'Lead-Reaktionsrate', prospectRate: 'Reaktionsrate der Interessenten', month: 'Monat', people: 'Personen', languageLabel: 'Sprache', currencyLabel: 'Währung', startLabel: 'Kampagnenbeginn', endLabel: 'Kampagnenende', revenueLabel: 'Gesamtumsatz', orderLabel: 'Durchschnittlicher Bestellwert', forecast: 'Prognose', settings: 'Kampagneneinstellungen', campaignForecast: 'Kampagnenprognose', responseRates: 'Reaktionsraten', usd: 'US-Dollar', eur: 'Euro', gbp: 'Britisches Pfund', bgn: 'Bulgarischer Lew' },
-      es: { prospects: 'Clientes potenciales', leads: 'Leads', customers: 'Clientes', leadRate: 'Tasa de respuesta de leads', prospectRate: 'Tasa de respuesta de clientes potenciales', month: 'Mes', people: 'personas', languageLabel: 'Idioma', currencyLabel: 'Moneda', startLabel: 'Inicio de campaña', endLabel: 'Fin de campaña', revenueLabel: 'Ingresos totales', orderLabel: 'Valor medio del pedido', forecast: 'previsión', settings: 'Configuración de campaña', campaignForecast: 'Previsión de campaña', responseRates: 'Tasas de respuesta', usd: 'Dólar estadounidense', eur: 'Euro', gbp: 'Libra esterlina', bgn: 'Lev búlgaro' }
+      es: { prospects: 'Clientes potenciales', leads: 'Leads', customers: 'Clientes', leadRate: 'Tasa de respuesta de leads', prospectRate: 'Tasa de respuesta de clientes potenciales', month: 'Mes', people: 'Personas', languageLabel: 'Idioma', currencyLabel: 'Moneda', startLabel: 'Inicio de campaña', endLabel: 'Fin de campaña', revenueLabel: 'Ingresos totales', orderLabel: 'Valor medio del pedido', forecast: 'previsión', settings: 'Configuración de campaña', campaignForecast: 'Previsión de campaña', responseRates: 'Tasas de respuesta', usd: 'Dólar estadounidense', eur: 'Euro', gbp: 'Libra esterlina', bgn: 'Lev búlgaro' }
     };
     const currencySymbols = { USD: '$', EUR: '€', GBP: '£', BGN: 'лв' };
     const locale = () => ({ en: 'en-US', bg: 'bg-BG', de: 'de-DE', es: 'es-ES' })[elements.language.value];
@@ -426,6 +433,7 @@
       elements.yAxis.replaceChildren();
       elements.xAxis.replaceChildren();
       elements.yAxis.dataset.title = selectedCopy.month;
+      elements.xAxis.dataset.unit = selectedCopy.people;
 
       for (let month = 1; month <= months; month += 1) {
         const ratio = month / months;
@@ -443,18 +451,20 @@
         elements.yAxis.append(tick);
       }
 
-      const step = maxValue <= 40 ? 10 : maxValue <= 100 ? 20 : 20;
+      const step = maxValue <= 40 ? 10 : 20;
+      const ticks = [];
       for (let value = 0; value <= maxValue; value += step) {
-        const tick = document.createElement('span');
-        tick.textContent = `${value} ${selectedCopy.people}`;
-        elements.xAxis.append(tick);
+        ticks.push(value);
       }
-      const lastTick = elements.xAxis.lastElementChild;
-      if (lastTick && Number(lastTick.textContent) < maxValue) {
-        const tick = document.createElement('span');
-        tick.textContent = `${maxValue} ${selectedCopy.people}`;
-        elements.xAxis.append(tick);
+      if (ticks[ticks.length - 1] !== maxValue) {
+        ticks.push(maxValue);
       }
+      elements.xAxis.style.gridTemplateColumns = `repeat(${ticks.length}, minmax(0, 1fr))`;
+      ticks.forEach((value) => {
+        const tick = document.createElement('span');
+        tick.textContent = formatNumber(value);
+        elements.xAxis.append(tick);
+      });
     }
 
     function update() {
